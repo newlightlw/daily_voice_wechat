@@ -1,0 +1,162 @@
+<!--pages/report/report.wxml-->
+<view class="container">
+  <!-- 日报头部信息 -->
+  <view class="report-header">
+    <view class="date-info">
+      <text class="date-text">{{reportDate}}</text>
+      <text class="weekday-text">{{reportWeekday}}</text>
+    </view>
+    <view class="report-status">
+      <text class="status-text {{reportData.status}}">{{reportStatusText}}</text>
+    </view>
+  </view>
+
+  <!-- 日报内容 -->
+  <view class="report-content-section" wx:if="{{reportData.content}}">
+    <view class="section-header">
+      <text class="section-title">日报内容</text>
+      <view class="header-actions">
+        <text class="action-btn" bindtap="editReport">编辑</text>
+        <text class="action-btn" bindtap="shareReport">分享</text>
+        <text class="action-btn" bindtap="exportReport">导出</text>
+      </view>
+    </view>
+    
+    <view class="report-content">
+      <view class="content-text">{{reportData.content}}</view>
+    </view>
+    
+    <view class="report-meta">
+      <text class="meta-item">生成时间：{{reportData.createTime}}</text>
+      <text class="meta-item" wx:if="{{reportData.updateTime}}">更新时间：{{reportData.updateTime}}</text>
+      <text class="meta-item">字数统计：{{contentWordCount}}字</text>
+    </view>
+  </view>
+
+  <!-- 原始记录 -->
+  <view class="records-section">
+    <view class="section-header">
+      <text class="section-title">原始记录 ({{voiceRecords.length}})</text>
+      <text class="toggle-btn" bindtap="toggleRecords">
+        {{showRecords ? '收起' : '展开'}}
+      </text>
+    </view>
+    
+    <view class="records-list" wx:if="{{showRecords && voiceRecords.length > 0}}">
+      <view class="record-item fade-in" 
+            wx:for="{{voiceRecords}}"
+            wx:key="id">
+        <view class="record-header">
+          <text class="record-time">{{item.createTime}}</text>
+          <text class="record-duration">{{item.duration}}</text>
+        </view>
+        <view class="record-content">
+          <view class="record-text">{{item.transcription}}</view>
+          <view class="record-actions">
+            <view class="action-btn play-btn" 
+                  bindtap="playRecord" 
+                  data-id="{{item.id}}"
+                  data-url="{{item.audioUrl}}">
+              <text class="iconfont">{{item.isPlaying ? '⏸' : '▶'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="empty-records" wx:elif="{{!showRecords}}">
+      <text class="empty-text">点击展开查看原始语音记录</text>
+    </view>
+    
+    <view class="empty-records" wx:else>
+      <text class="empty-text">暂无语音记录</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮区域 -->
+  <view class="action-section" wx:if="{{reportData.content}}">
+    <button class="action-button regenerate-btn" 
+            bindtap="regenerateReport"
+            disabled="{{isRegenerating}}">
+      <text wx:if="{{isRegenerating}}">重新生成中...</text>
+      <text wx:else>🔄 重新生成</text>
+    </button>
+    
+    <button class="action-button copy-btn" bindtap="copyReport">
+      <text>📋 复制内容</text>
+    </button>
+  </view>
+  
+  <!-- 无日报内容时的操作 -->
+  <view class="no-report-section" wx:else>
+    <view class="no-report-content">
+      <view class="no-report-icon">📝</view>
+      <text class="no-report-text">该日期暂无日报内容</text>
+      <button class="btn-primary generate-btn" 
+              bindtap="generateReport"
+              wx:if="{{voiceRecords.length > 0}}"
+              disabled="{{isGenerating}}">
+        <text wx:if="{{isGenerating}}">生成中...</text>
+        <text wx:else>生成日报</text>
+      </button>
+      <text class="no-records-tip" wx:else>该日期没有语音记录，无法生成日报</text>
+    </view>
+  </view>
+</view>
+
+<!-- 编辑日报弹窗 -->
+<view class="modal-overlay" wx:if="{{showEditModal}}" bindtap="closeEditModal">
+  <view class="modal-content" catchtap="">
+    <view class="modal-header">
+      <text class="modal-title">编辑日报</text>
+      <text class="modal-close" bindtap="closeEditModal">×</text>
+    </view>
+    <view class="modal-body">
+      <textarea class="edit-textarea" 
+                placeholder="请输入日报内容"
+                value="{{editContent}}"
+                bindinput="onEditContentChange"
+                maxlength="5000"
+                auto-height></textarea>
+      <view class="edit-tips">
+        <text class="tips-text">字数：{{editContent.length}}/5000</text>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-secondary" bindtap="closeEditModal">取消</button>
+      <button class="btn-primary" bindtap="saveEditReport">保存</button>
+    </view>
+  </view>
+</view>
+
+<!-- 分享选项弹窗 -->
+<view class="modal-overlay" wx:if="{{showShareModal}}" bindtap="closeShareModal">
+  <view class="share-modal" catchtap="">
+    <view class="share-header">
+      <text class="share-title">分享日报</text>
+      <text class="modal-close" bindtap="closeShareModal">×</text>
+    </view>
+    <view class="share-options">
+      <view class="share-option" bindtap="shareToWechat">
+        <view class="share-icon">💬</view>
+        <text class="share-text">微信好友</text>
+      </view>
+      <view class="share-option" bindtap="shareToMoments">
+        <view class="share-icon">🌟</view>
+        <text class="share-text">朋友圈</text>
+      </view>
+      <view class="share-option" bindtap="generateShareImage">
+        <view class="share-icon">📷</view>
+        <text class="share-text">生成图片</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 加载提示 -->
+<view class="loading-overlay" wx:if="{{isLoading}}">
+  <view class="loading-content">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">{{loadingText}}</text>
+  </view>
+</view>

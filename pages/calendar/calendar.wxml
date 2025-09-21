@@ -1,0 +1,152 @@
+<!--pages/calendar/calendar.wxml-->
+<view class="container">
+  <!-- 日历头部 -->
+  <view class="calendar-header">
+    <view class="month-selector">
+      <view class="month-nav" bindtap="prevMonth">
+        <text class="nav-icon">‹</text>
+      </view>
+      <view class="month-info">
+        <text class="month-text">{{currentYear}}年{{currentMonth}}月</text>
+      </view>
+      <view class="month-nav" bindtap="nextMonth">
+        <text class="nav-icon">›</text>
+      </view>
+    </view>
+    
+    <!-- 快速跳转到今天 -->
+    <view class="today-btn" bindtap="goToToday">
+      <text>今天</text>
+    </view>
+  </view>
+
+  <!-- 星期标题 -->
+  <view class="weekdays">
+    <view class="weekday" wx:for="{{weekdays}}" wx:key="*this">
+      <text>{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 日历网格 -->
+  <view class="calendar-grid">
+    <view class="calendar-week" wx:for="{{calendarData}}" wx:key="index">
+      <view class="calendar-day {{item ? (item.isToday ? 'today' : '') + (item.date === selectedDate ? ' selected' : '') + (item.hasRecord ? ' has-record' : '') : 'empty'}}" 
+            wx:for="{{item}}" 
+            wx:for-item="day" 
+            wx:key="day"
+            bindtap="selectDate"
+            data-date="{{day ? day.date : ''}}">
+        <view class="day-content" wx:if="{{day}}">
+          <text class="day-number">{{day.day}}</text>
+          <view class="record-dot" wx:if="{{day.hasRecord}}"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选中日期信息 -->
+  <view class="selected-date-info" wx:if="{{selectedDate}}">
+    <view class="date-title">
+      <text class="date-text">{{selectedDateText}}</text>
+      <text class="weekday-text">{{selectedWeekday}}</text>
+    </view>
+  </view>
+
+  <!-- 记录内容区域 -->
+  <view class="content-section">
+    <!-- 语音记录列表 -->
+    <view class="records-section">
+      <view class="section-header">
+        <text class="section-title">语音记录 ({{selectedRecords.length}})</text>
+      </view>
+      
+      <view class="records-list" wx:if="{{selectedRecords.length > 0}}">
+        <view class="record-item fade-in" 
+              wx:for="{{selectedRecords}}"
+              wx:key="id">
+          <view class="record-content">
+            <view class="record-header">
+              <text class="record-time">{{item.createTime}}</text>
+              <text class="record-duration">{{item.duration}}</text>
+            </view>
+            <view class="record-text">{{item.transcription}}</view>
+          </view>
+          
+          <view class="record-actions">
+            <view class="action-btn play-btn" 
+                  bindtap="playRecord" 
+                  data-id="{{item.id}}"
+                  data-url="{{item.audioUrl}}">
+              <text class="iconfont">{{item.isPlaying ? '⏸' : '▶'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="empty-state" wx:else>
+        <view class="empty-icon">🎤</view>
+        <view class="empty-text">{{selectedDate ? '这一天还没有语音记录' : '请选择日期查看记录'}}</view>
+      </view>
+    </view>
+
+    <!-- 日报内容 -->
+    <view class="report-section" wx:if="{{selectedDate}}">
+      <view class="section-header">
+        <text class="section-title">日报内容</text>
+        <view class="report-actions" wx:if="{{selectedReport}}">
+          <text class="action-link" bindtap="editReport">编辑</text>
+          <text class="action-link" bindtap="regenerateReport">重新生成</text>
+        </view>
+      </view>
+      
+      <view class="report-content" wx:if="{{selectedReport}}">
+        <view class="report-text">{{selectedReport.content}}</view>
+        <view class="report-footer">
+          <text class="report-time">生成时间：{{selectedReport.createTime}}</text>
+        </view>
+      </view>
+      
+      <view class="no-report" wx:else>
+        <view class="no-report-icon">📝</view>
+        <view class="no-report-text">暂无日报内容</view>
+        <button class="btn-primary generate-report-btn" 
+                bindtap="generateReport"
+                wx:if="{{selectedRecords.length > 0}}"
+                disabled="{{isGenerating}}">
+          <text wx:if="{{isGenerating}}">生成中...</text>
+          <text wx:else>生成日报</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 编辑日报弹窗 -->
+<view class="modal-overlay" wx:if="{{showEditModal}}" bindtap="closeEditModal">
+  <view class="modal-content" catchtap="">
+    <view class="modal-header">
+      <text class="modal-title">编辑日报</text>
+      <text class="modal-close" bindtap="closeEditModal">×</text>
+    </view>
+    <view class="modal-body">
+      <textarea class="edit-textarea" 
+                placeholder="请输入日报内容"
+                value="{{editReportContent}}"
+                bindinput="onEditReportChange"
+                maxlength="2000"
+                auto-height></textarea>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-secondary" bindtap="closeEditModal">取消</button>
+      <button class="btn-primary" bindtap="saveEditReport">保存</button>
+    </view>
+  </view>
+</view>
+
+<!-- 加载提示 -->
+<view class="loading-overlay" wx:if="{{isLoading}}">
+  <view class="loading-content">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">{{loadingText}}</text>
+  </view>
+</view>

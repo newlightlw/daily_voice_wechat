@@ -1,0 +1,172 @@
+<!--微信同声传译插件调试页面-->
+<view class="debug-container">
+  <!-- 页面标题 -->
+  <view class="debug-header">
+    <view class="title">🔧 语音转文字调试工具</view>
+    <view class="subtitle">帮助排查和解决微信同声传译插件问题</view>
+  </view>
+
+  <!-- 系统信息 -->
+  <view class="info-section" wx:if="{{systemInfo}}">
+    <view class="section-title">📱 系统信息</view>
+    <view class="info-grid">
+      <view class="info-item">
+        <text class="info-label">平台:</text>
+        <text class="info-value">{{systemInfo.platform}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">系统:</text>
+        <text class="info-value">{{systemInfo.system}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">微信版本:</text>
+        <text class="info-value">{{systemInfo.version}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">SDK版本:</text>
+        <text class="info-value">{{systemInfo.SDKVersion}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速测试按钮 -->
+  <view class="test-section">
+    <view class="section-title">🚀 快速测试</view>
+    
+    <button 
+      class="test-btn primary" 
+      bindtap="runFullDiagnostic"
+      disabled="{{isRunning}}"
+    >
+      {{isRunning ? '诊断中...' : '🔍 运行完整诊断'}}
+    </button>
+    
+    <view class="test-grid">
+      <button class="test-btn secondary" bindtap="testPluginConfig">
+        📦 检查插件配置
+      </button>
+      
+      <button class="test-btn secondary" bindtap="testRecordPermission">
+        🎤 检查录音权限
+      </button>
+      
+      <button class="test-btn secondary" bindtap="createTestRecording">
+        🎵 创建测试录音
+      </button>
+    </view>
+  </view>
+
+  <!-- 诊断进度 -->
+  <view class="progress-section" wx:if="{{isRunning || debugResults}}">
+    <view class="section-title">📊 诊断进度</view>
+    
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{testProgress}}%"></view>
+    </view>
+    
+    <view class="current-step">{{currentStep}}</view>
+    
+    <view class="progress-text">{{testProgress}}%</view>
+  </view>
+
+  <!-- 诊断结果 -->
+  <view class="results-section" wx:if="{{debugResults}}">
+    <view class="section-title">
+      {{debugResults.overall ? '✅ 诊断通过' : '❌ 发现问题'}}
+    </view>
+    
+    <view class="result-grid">
+      <view class="result-item {{debugResults.pluginConfig.success ? 'success' : 'error'}}">
+        <view class="result-icon">{{debugResults.pluginConfig.success ? '✅' : '❌'}}</view>
+        <view class="result-text">插件配置</view>
+      </view>
+      
+      <view class="result-item {{debugResults.recordPermission.success ? 'success' : 'error'}}">
+        <view class="result-icon">{{debugResults.recordPermission.success ? '✅' : '❌'}}</view>
+        <view class="result-text">录音权限</view>
+      </view>
+      
+      <view class="result-item {{debugResults.testRecording.success ? 'success' : 'error'}}" wx:if="{{debugResults.testRecording}}">
+        <view class="result-icon">{{debugResults.testRecording.success ? '✅' : '❌'}}</view>
+        <view class="result-text">测试录音</view>
+      </view>
+      
+      <view class="result-item {{debugResults.audioProcessing.success ? 'success' : 'error'}}" wx:if="{{debugResults.audioProcessing}}">
+        <view class="result-icon">{{debugResults.audioProcessing.success ? '✅' : '❌'}}</view>
+        <view class="result-text">音频处理</view>
+      </view>
+      
+      <view class="result-item {{debugResults.pluginAPI.success ? 'success' : 'error'}}" wx:if="{{debugResults.pluginAPI}}">
+        <view class="result-icon">{{debugResults.pluginAPI.success ? '✅' : '❌'}}</view>
+        <view class="result-text">插件API</view>
+      </view>
+    </view>
+    
+    <button class="detail-btn" bindtap="viewDetailedResults">
+      📋 查看详细结果
+    </button>
+  </view>
+
+  <!-- 建议和解决方案 -->
+  <view class="recommendations-section" wx:if="{{recommendations.length > 0}}">
+    <view class="section-title">💡 建议和解决方案</view>
+    
+    <view class="recommendation-list">
+      <view class="recommendation-item" wx:for="{{recommendations}}" wx:key="type">
+        <view class="recommendation-title">{{item.title}}</view>
+        <view class="recommendation-desc">{{item.description}}</view>
+        <view class="recommendation-action">建议: {{item.action}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 调试日志 -->
+  <view class="logs-section">
+    <view class="section-title" bindtap="toggleLogs">
+      📝 调试日志 {{showLogs ? '▼' : '▶'}}
+      <text class="log-count">({{logs.length}}条)</text>
+    </view>
+    
+    <view class="logs-container" wx:if="{{showLogs}}">
+      <view class="logs-header">
+        <button class="clear-btn" bindtap="clearLogs">清空日志</button>
+      </view>
+      
+      <scroll-view class="logs-content" scroll-y="true">
+        <view class="log-item {{item.level}}" wx:for="{{logs}}" wx:key="timestamp">
+          <view class="log-time">{{item.timestamp}}</view>
+          <view class="log-level">[{{item.level}}]</view>
+          <view class="log-message">{{item.message}}</view>
+          <view class="log-data" wx:if="{{item.data}}">{{item.data}}</view>
+        </view>
+        
+        <view class="no-logs" wx:if="{{logs.length === 0}}">
+          暂无日志记录
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="actions-section">
+    <button class="action-btn" bindtap="exportDebugReport">
+      📤 导出调试报告
+    </button>
+    
+    <button class="action-btn secondary" bindtap="goBack">
+      🔙 返回主页
+    </button>
+  </view>
+
+  <!-- 使用说明 -->
+  <view class="help-section">
+    <view class="section-title">❓ 使用说明</view>
+    <view class="help-content">
+      <view class="help-item">1. 点击"运行完整诊断"进行全面检查</view>
+      <view class="help-item">2. 可以单独测试各个功能模块</view>
+      <view class="help-item">3. 查看调试日志了解详细过程</view>
+      <view class="help-item">4. 根据建议解决发现的问题</view>
+      <view class="help-item">5. 导出报告与开发者分享</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,152 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 顶部日期显示 -->
+  <view class="date-header">
+    <view class="date-info">
+      <text class="date-text">{{currentDate}}</text>
+      <text class="weekday-text">{{currentWeekday}}</text>
+    </view>
+    <view class="debug-entry" bindtap="openDebugTool">
+      <text class="debug-icon">🔧</text>
+    </view>
+  </view>
+
+  <!-- 语音记录区域 -->
+  <view class="record-section">
+    <view class="record-button-container">
+      <!-- 录音按钮 -->
+      <view class="record-button {{isRecording ? 'recording' : ''}}" 
+            bindtouchstart="startRecord" 
+            bindtouchend="stopRecord"
+            bindtap="toggleRecord">
+        <view class="record-icon">
+          <text class="iconfont">{{isRecording ? '⏹' : '🎤'}}</text>
+        </view>
+        <view class="record-waves {{isRecording ? 'active' : ''}}">
+          <view class="wave wave1"></view>
+          <view class="wave wave2"></view>
+          <view class="wave wave3"></view>
+        </view>
+      </view>
+      
+      <!-- 录音状态提示 -->
+      <view class="record-status">
+        <text wx:if="{{isRecording}}">{{recordingStatus}} {{recordingDuration}}s</text>
+        <text wx:else>{{recordingStatus}}</text>
+      </view>
+    </view>
+
+    <!-- 实时识别文字显示 -->
+    <view class="realtime-text-display" wx:if="{{realtimeText || isRecording}}">
+      <view class="realtime-title">实时识别：</view>
+      <view class="realtime-text">{{realtimeText || '正在识别中...'}}</view>
+    </view>
+
+    <!-- 实时转写文字显示（保持兼容性） -->
+    <view class="transcription-display" wx:if="{{currentTranscription}}">
+      <view class="transcription-title">实时转写：</view>
+      <view class="transcription-text">{{currentTranscription}}</view>
+    </view>
+  </view>
+
+  <!-- 今日记录列表 -->
+  <view class="records-section">
+    <view class="section-header">
+      <text class="section-title">今日记录 ({{todayRecords.length}})</text>
+      <text class="clear-all" bindtap="clearAllRecords" wx:if="{{todayRecords.length > 0}}">清空</text>
+    </view>
+
+    <!-- 记录列表 -->
+    <view class="records-list" wx:if="{{todayRecords.length > 0}}">
+      <view class="record-item fade-in" 
+            wx:for="{{todayRecords}}"
+            wx:key="id"
+            data-index="{{index}}"
+            data-id="{{item.id}}">
+        <view class="record-content">
+          <view class="record-header">
+            <text class="record-time">{{item.createTime}}</text>
+            <text class="record-duration">{{item.duration}}</text>
+          </view>
+          <view class="record-text">{{item.transcription}}</view>
+        </view>
+        
+        <!-- 语音条播放器 -->
+        <view class="voice-bar-container">
+          <view class="voice-bar" 
+                bindtap="playRecord" 
+                data-id="{{item.id}}"
+                data-url="{{item.audioUrl}}">
+            <view class="voice-bar-icon {{item.isPlaying ? 'playing' : ''}}">
+              <text class="play-icon">{{item.isPlaying ? '⏸' : '▶'}}</text>
+            </view>
+            <view class="voice-bar-waves">
+              <view class="wave-line {{item.isPlaying ? 'active' : ''}}" wx:for="{{[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}}" wx:key="*this"></view>
+            </view>
+            <view class="voice-bar-duration">{{item.duration}}</view>
+          </view>
+          
+          <view class="voice-actions">
+            <view class="action-btn edit-btn" 
+                  bindtap="editRecord" 
+                  data-id="{{item.id}}"
+                  data-text="{{item.transcription}}">
+              <text class="iconfont">✏</text>
+            </view>
+            <view class="action-btn delete-btn" 
+                  bindtap="deleteRecord" 
+                  data-id="{{item.id}}">
+              <text class="iconfont">🗑</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:else>
+      <view class="empty-icon">📝</view>
+      <view class="empty-text">今天还没有记录\n点击上方按钮开始录音吧</view>
+    </view>
+  </view>
+
+  <!-- 生成日报按钮 -->
+  <view class="generate-section" wx:if="{{todayRecords.length > 0}}">
+    <button class="generate-btn btn-primary" 
+            bindtap="generateReport"
+            disabled="{{isGenerating}}">
+      <text wx:if="{{isGenerating}}">生成中...</text>
+      <text wx:else>生成今日日报</text>
+    </button>
+  </view>
+</view>
+
+<!-- 编辑记录弹窗 -->
+<view class="modal-overlay" wx:if="{{showEditModal}}" bindtap="closeEditModal">
+  <view class="modal-content" catchtap="">
+    <view class="modal-header">
+      <text class="modal-title">编辑记录</text>
+      <text class="modal-close" bindtap="closeEditModal">×</text>
+    </view>
+    <view class="modal-body">
+      <textarea class="edit-textarea" 
+                placeholder="请输入记录内容"
+                value="{{editText}}"
+                bindinput="onEditTextChange"
+                maxlength="500"
+                auto-height></textarea>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-secondary" bindtap="closeEditModal">取消</button>
+      <button class="btn-primary" bindtap="saveEditRecord">保存</button>
+    </view>
+  </view>
+</view>
+
+<!-- 加载提示 -->
+<view class="loading-overlay" wx:if="{{isLoading}}">
+  <view class="loading-content">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">{{loadingText}}</text>
+  </view>
+</view>

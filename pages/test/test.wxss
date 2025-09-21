@@ -1,0 +1,382 @@
+/* 简化插件测试页面样式 */
+
+.test-container {
+  padding: 20rpx;
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 页面标题 */
+.test-header {
+  text-align: center;
+  margin-bottom: 40rpx;
+  padding: 40rpx 20rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 16rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: #7f8c8d;
+  line-height: 1.4;
+}
+
+/* 通用区块样式 */
+.status-section,
+.test-section,
+.progress-section,
+.result-section,
+.logs-section,
+.actions-section,
+.tips-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10rpx);
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 24rpx;
+  display: flex;
+  align-items: center;
+}
+
+/* 状态检查 */
+.status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30rpx 20rpx;
+  border-radius: 16rpx;
+  text-align: center;
+  transition: all 0.3s ease;
+  border: 3rpx solid transparent;
+}
+
+.status-item.success {
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  border-color: #27ae60;
+}
+
+.status-item.failed {
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  border-color: #e74c3c;
+}
+
+.status-item.unknown {
+  background: linear-gradient(135deg, #e0e0e0 0%, #f0f0f0 100%);
+  border-color: #95a5a6;
+}
+
+.status-icon {
+  font-size: 48rpx;
+  margin-bottom: 12rpx;
+}
+
+.status-text {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 8rpx;
+}
+
+.status-desc {
+  font-size: 24rpx;
+  color: #7f8c8d;
+}
+
+/* 权限授权按钮 */
+.permission-btn {
+  width: 100%;
+  padding: 24rpx;
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+  color: #2c3e50;
+  border: none;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  box-shadow: 0 4rpx 16rpx rgba(255, 154, 158, 0.3);
+}
+
+.permission-btn:active {
+  transform: translateY(2rpx);
+}
+
+/* 测试按钮 */
+.test-btn {
+  width: 100%;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  font-size: 36rpx;
+  font-weight: bold;
+  border: none;
+  margin-bottom: 20rpx;
+  transition: all 0.3s ease;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.test-btn.running {
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  color: #d35400;
+  animation: pulse 2s infinite;
+}
+
+.test-btn:active {
+  transform: translateY(2rpx);
+}
+
+.test-btn[disabled] {
+  opacity: 0.6;
+  transform: none !important;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.test-desc {
+  text-align: center;
+  font-size: 28rpx;
+  color: #7f8c8d;
+  line-height: 1.4;
+}
+
+/* 当前步骤 */
+.current-step {
+  font-size: 32rpx;
+  color: #2c3e50;
+  text-align: center;
+  padding: 24rpx;
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  border-radius: 16rpx;
+  border-left: 6rpx solid #3498db;
+  line-height: 1.4;
+}
+
+/* 测试结果 */
+.result-content {
+  padding: 30rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.result-content.success {
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  border: 2rpx solid #27ae60;
+}
+
+.result-content.error {
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  border: 2rpx solid #e74c3c;
+}
+
+.result-message {
+  font-size: 32rpx;
+  color: #2c3e50;
+  font-weight: 500;
+  margin-bottom: 20rpx;
+  line-height: 1.4;
+}
+
+.result-transcription {
+  background: rgba(255, 255, 255, 0.7);
+  padding: 20rpx;
+  border-radius: 12rpx;
+  border-left: 4rpx solid #3498db;
+}
+
+.transcription-label {
+  font-size: 24rpx;
+  color: #7f8c8d;
+  margin-bottom: 8rpx;
+}
+
+.transcription-text {
+  font-size: 30rpx;
+  color: #2c3e50;
+  font-weight: 500;
+  font-style: italic;
+}
+
+/* 重试按钮 */
+.retry-btn {
+  width: 100%;
+  padding: 24rpx;
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+  color: #2c3e50;
+  border: none;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.retry-btn:active {
+  transform: translateY(2rpx);
+}
+
+/* 测试日志 */
+.logs-preview {
+  background: #2c3e50;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  max-height: 300rpx;
+  overflow-y: auto;
+}
+
+.log-item {
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #34495e;
+  font-family: 'Courier New', monospace;
+  font-size: 24rpx;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-item.success {
+  color: #2ecc71;
+}
+
+.log-item.info {
+  color: #3498db;
+}
+
+.log-item.error {
+  color: #e74c3c;
+}
+
+.log-time {
+  color: #95a5a6;
+  margin-right: 12rpx;
+}
+
+.log-message {
+  color: inherit;
+}
+
+/* 操作按钮 */
+.action-btn {
+  width: 100%;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  border: none;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.action-btn.secondary {
+  background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
+  color: white;
+}
+
+.action-btn:active {
+  transform: translateY(2rpx);
+}
+
+/* 使用提示 */
+.tips-content {
+  line-height: 1.6;
+}
+
+.tip-item {
+  font-size: 28rpx;
+  color: #7f8c8d;
+  margin-bottom: 16rpx;
+  padding-left: 24rpx;
+  position: relative;
+}
+
+.tip-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8rpx;
+  height: 8rpx;
+  background: #3498db;
+  border-radius: 50%;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .status-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.test-container .section,
+.test-container .status-grid,
+.test-container .test-actions,
+.test-container .result-content,
+.test-container .logs-preview,
+.test-container .tips-content {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8rpx;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4rpx;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4rpx;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

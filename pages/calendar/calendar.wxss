@@ -1,0 +1,522 @@
+/* pages/calendar/calendar.wxss */
+
+/* 日历头部 */
+.calendar-header {
+  background: linear-gradient(135deg, #007AFF 0%, #5AC8FA 100%);
+  color: white;
+  padding: 30rpx;
+  margin: -20rpx -20rpx 0 -20rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.month-selector {
+  display: flex;
+  align-items: center;
+  gap: 30rpx;
+}
+
+.month-nav {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.month-nav:active {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: scale(0.9);
+}
+
+.nav-icon {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.month-info {
+  min-width: 200rpx;
+  text-align: center;
+}
+
+.month-text {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.today-btn {
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 12rpx 24rpx;
+  border-radius: 20rpx;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.today-btn:active {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: scale(0.95);
+}
+
+/* 星期标题 */
+.weekdays {
+  display: flex;
+  background-color: #F8F9FA;
+  padding: 20rpx 0;
+  margin: 0 -20rpx;
+}
+
+.weekday {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  color: #666666;
+  font-weight: 500;
+}
+
+/* 日历网格 */
+.calendar-grid {
+  background-color: white;
+  margin: 0 -20rpx 30rpx -20rpx;
+  border-radius: 0 0 16rpx 16rpx;
+  overflow: hidden;
+}
+
+.calendar-week {
+  display: flex;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+
+.calendar-week:last-child {
+  border-bottom: none;
+}
+
+.calendar-day {
+  flex: 1;
+  height: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.2s ease;
+  border-right: 1rpx solid #F0F0F0;
+}
+
+.calendar-day:last-child {
+  border-right: none;
+}
+
+.calendar-day.empty {
+  background-color: #FAFAFA;
+}
+
+.calendar-day.today {
+  background-color: #E3F2FD;
+}
+
+.calendar-day.selected {
+  background-color: #007AFF;
+  color: white;
+}
+
+.calendar-day.has-record {
+  background-color: #FFF3E0;
+}
+
+.calendar-day.selected.has-record {
+  background-color: #007AFF;
+}
+
+.calendar-day:active:not(.empty) {
+  background-color: #E0E0E0;
+}
+
+.calendar-day.selected:active {
+  background-color: #0056CC;
+}
+
+.day-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.day-number {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.record-dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background-color: #FF9500;
+}
+
+.calendar-day.selected .record-dot {
+  background-color: white;
+}
+
+/* 选中日期信息 */
+.selected-date-info {
+  background-color: white;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.date-title {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.date-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+}
+
+.weekday-text {
+  font-size: 14px;
+  color: #666666;
+  background-color: #F0F8FF;
+  padding: 6rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+/* 内容区域 */
+.content-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+/* 记录列表区域 */
+.records-section {
+  background-color: white;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+}
+
+.report-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-link {
+  font-size: 14px;
+  color: #007AFF;
+  padding: 8rpx 16rpx;
+}
+
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.record-item {
+  background-color: #F8F9FA;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.record-content {
+  flex: 1;
+  margin-right: 20rpx;
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.record-time {
+  font-size: 12px;
+  color: #999999;
+}
+
+.record-duration {
+  font-size: 12px;
+  color: #007AFF;
+  background-color: #F0F8FF;
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+}
+
+.record-text {
+  font-size: 14px;
+  color: #333333;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.record-actions {
+  display: flex;
+  align-items: center;
+}
+
+.action-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.play-btn {
+  background-color: #007AFF;
+  color: white;
+}
+
+.action-btn:active {
+  transform: scale(0.9);
+}
+
+/* 日报区域 */
+.report-section {
+  background-color: white;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.report-content {
+  background-color: #F8F9FA;
+  border-radius: 12rpx;
+  padding: 20rpx;
+}
+
+.report-text {
+  font-size: 14px;
+  color: #333333;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.report-footer {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #E5E5E5;
+}
+
+.report-time {
+  font-size: 12px;
+  color: #999999;
+}
+
+.no-report {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 20rpx;
+  text-align: center;
+}
+
+.no-report-icon {
+  font-size: 48px;
+  margin-bottom: 20rpx;
+  opacity: 0.5;
+}
+
+.no-report-text {
+  font-size: 14px;
+  color: #999999;
+  margin-bottom: 30rpx;
+}
+
+.generate-report-btn {
+  padding: 20rpx 40rpx;
+  font-size: 14px;
+}
+
+/* 编辑弹窗 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  border-radius: 16rpx;
+  width: 90%;
+  max-width: 600rpx;
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #E5E5E5;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+}
+
+.modal-close {
+  font-size: 24px;
+  color: #999999;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-body {
+  padding: 30rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.edit-textarea {
+  width: 100%;
+  min-height: 300rpx;
+  border: 2rpx solid #E5E5E5;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.edit-textarea:focus {
+  border-color: #007AFF;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  border-top: 1rpx solid #E5E5E5;
+}
+
+.modal-footer button {
+  flex: 1;
+  padding: 24rpx;
+  border-radius: 12rpx;
+  font-size: 14px;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 20rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #999999;
+  line-height: 1.5;
+}
+
+/* 加载状态 */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.loading-content {
+  background-color: white;
+  border-radius: 16rpx;
+  padding: 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 6rpx solid #E5E5E5;
+  border-top: 6rpx solid #007AFF;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 14px;
+  color: #666666;
+}
+
+/* 动画效果 */
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

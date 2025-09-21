@@ -1,0 +1,131 @@
+<!--简化的插件测试页面-->
+<view class="test-container">
+  <!-- 页面标题 -->
+  <view class="test-header">
+    <view class="title">🧪 插件功能测试</view>
+    <view class="subtitle">快速验证微信同声传译插件是否正常工作</view>
+  </view>
+
+  <!-- 快速状态检查 -->
+  <view class="status-section">
+    <view class="section-title">📋 快速状态检查</view>
+    
+    <view class="status-grid">
+      <view class="status-item {{pluginStatus}}">
+        <view class="status-icon">
+          {{pluginStatus === 'success' ? '✅' : pluginStatus === 'failed' ? '❌' : '⏳'}}
+        </view>
+        <view class="status-text">插件配置</view>
+        <view class="status-desc">
+          {{pluginStatus === 'success' ? '正常' : pluginStatus === 'failed' ? '异常' : '检查中'}}
+        </view>
+      </view>
+      
+      <view class="status-item {{permissionStatus}}">
+        <view class="status-icon">
+          {{permissionStatus === 'success' ? '✅' : permissionStatus === 'failed' ? '❌' : '⏳'}}
+        </view>
+        <view class="status-text">录音权限</view>
+        <view class="status-desc">
+          {{permissionStatus === 'success' ? '已授权' : permissionStatus === 'failed' ? '未授权' : '检查中'}}
+        </view>
+      </view>
+    </view>
+    
+    <!-- 权限授权按钮 -->
+    <button 
+      class="permission-btn" 
+      wx:if="{{permissionStatus === 'failed'}}"
+      bindtap="requestPermission"
+    >
+      🎤 授权录音权限
+    </button>
+  </view>
+
+  <!-- 测试按钮 -->
+  <view class="test-section">
+    <button 
+      class="test-btn {{isRunning ? 'running' : ''}}" 
+      bindtap="testPlugin"
+      disabled="{{isRunning || permissionStatus !== 'success'}}"
+    >
+      {{isRunning ? '🔄 测试中...' : '🚀 开始完整测试'}}
+    </button>
+    
+    <view class="test-desc">
+      此测试将验证录音、音频处理和语音识别的完整流程
+    </view>
+  </view>
+
+  <!-- 当前步骤 -->
+  <view class="progress-section" wx:if="{{currentStep}}">
+    <view class="section-title">📊 当前进度</view>
+    <view class="current-step">{{currentStep}}</view>
+  </view>
+
+  <!-- 测试结果 -->
+  <view class="result-section" wx:if="{{testResult}}">
+    <view class="section-title">
+      {{testResult.success ? '✅ 测试通过' : '❌ 测试失败'}}
+    </view>
+    
+    <view class="result-content {{testResult.success ? 'success' : 'error'}}">
+      <view class="result-message">{{testResult.message}}</view>
+      
+      <view class="result-transcription" wx:if="{{testResult.transcription}}">
+        <view class="transcription-label">识别结果:</view>
+        <view class="transcription-text">"{{testResult.transcription}}"</view>
+      </view>
+    </view>
+    
+    <!-- 重试按钮 -->
+    <button 
+      class="retry-btn" 
+      wx:if="{{!testResult.success}}"
+      bindtap="retryTest"
+      disabled="{{isRunning}}"
+    >
+      🔄 重新测试
+    </button>
+  </view>
+
+  <!-- 测试日志 -->
+  <view class="logs-section" wx:if="{{testLogs.length > 0}}">
+    <view class="section-title" bindtap="viewLogs">
+      📝 测试日志 ({{testLogs.length}}条) 👆点击查看
+    </view>
+    
+    <view class="logs-preview">
+      <view 
+        class="log-item {{item.type}}" 
+        wx:for="{{testLogs.slice(-3)}}" 
+        wx:key="timestamp"
+      >
+        <text class="log-time">[{{item.timestamp}}]</text>
+        <text class="log-message">{{item.message}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="actions-section">
+    <button class="action-btn primary" bindtap="openFullDebug">
+      🔧 打开完整调试工具
+    </button>
+    
+    <button class="action-btn secondary" bindtap="goBack">
+      🔙 返回主页
+    </button>
+  </view>
+
+  <!-- 使用提示 -->
+  <view class="tips-section">
+    <view class="section-title">💡 使用提示</view>
+    <view class="tips-content">
+      <view class="tip-item">• 确保网络连接正常</view>
+      <view class="tip-item">• 在安静环境中进行测试</view>
+      <view class="tip-item">• 测试时请清晰说话</view>
+      <view class="tip-item">• 如果测试失败，可以重试或使用完整调试工具</view>
+    </view>
+  </view>
+</view>
