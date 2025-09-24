@@ -1,0 +1,182 @@
+VM75:361 Error: not node js file system!path:__plugin__/wx069ba97219f66d99/common.app.js; go __invokeHandler__ accessSync worker? false
+h @ VM75:361
+a.WeixinJSCore.invokeHandler @ VM75:361
+b @ WAServiceMainContext.js:1
+invoke @ WAServiceMainContext.js:1
+invoke @ WAServiceMainContext.js:1
+g @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+N @ WAServiceMainContext.js:1
+B @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+Jt.emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+_emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+subscribeHandler @ WAServiceMainContext.js:1
+ret.subscribeHandler
+index.js:123 录音识别管理器初始化成功
+appservice.app.js:56 检查更新结果: false
+WAServiceMainContext.js:1 [wxapplib]] backgroundfetch privacy fail {"errno":4,"errMsg":"private_getBackgroundFetchData:fail private_getBackgroundFetchData:fail:internal error"}
+(anonymous) @ WAServiceMainContext.js:1
+i @ WAServiceMainContext.js:1
+s @ WAServiceMainContext.js:1
+fail @ WAServiceMainContext.js:1
+p @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+$u @ WAServiceMainContext.js:1
+fail @ WAServiceMainContext.js:1
+p @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+lp @ WAServiceMainContext.js:1
+dp @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+r @ WAServiceMainContext.js:1
+s @ WAServiceMainContext.js:1
+callAndRemove @ WAServiceMainContext.js:1
+invokeCallbackHandler @ WAServiceMainContext.js:1
+ret.invokeCallbackHandler
+index.js:329 加载记录失败: {success: false, message: "获取失败：collection.get:fail -502005 database collecti…v#/helper/copilot?q=DATABASE_COLLECTION_NOT_EXIST"}
+(anonymous) @ index.js:329
+s @ appservice.app.js:21
+(anonymous) @ appservice.app.js:21
+(anonymous) @ appservice.app.js:21
+asyncGeneratorStep @ appservice.app.js:9
+i @ appservice.app.js:9
+Promise.then (async)
+asyncGeneratorStep @ appservice.app.js:9
+c @ appservice.app.js:9
+(anonymous) @ appservice.app.js:9
+(anonymous) @ appservice.app.js:9
+loadTodayRecords @ index.js:318
+onShow @ index.js:32
+(anonymous) @ WASubContext.js:1
+c.__callPageLifeTime__ @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+yr @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+Jt.emit @ WAServiceMainContext.js:1
+emitInternal @ WAServiceMainContext.js:1
+rI @ WAServiceMainContext.js:1
+h3 @ WAServiceMainContext.js:1
+B @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+n @ WAServiceMainContext.js:1
+s @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+Jt.emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+_emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+subscribeHandler @ WAServiceMainContext.js:1
+ret.subscribeHandler
+Show 15 more frames
+index.js:329 加载记录失败: {success: false, message: "获取失败：collection.get:fail -502005 database collecti…v#/helper/copilot?q=DATABASE_COLLECTION_NOT_EXIST"}
+(anonymous) @ index.js:329
+s @ appservice.app.js:21
+(anonymous) @ appservice.app.js:21
+(anonymous) @ appservice.app.js:21
+asyncGeneratorStep @ appservice.app.js:9
+i @ appservice.app.js:9
+Promise.then (async)
+asyncGeneratorStep @ appservice.app.js:9
+c @ appservice.app.js:9
+(anonymous) @ appservice.app.js:9
+(anonymous) @ appservice.app.js:9
+loadTodayRecords @ index.js:318
+onLoad @ index.js:27
+(anonymous) @ WASubContext.js:1
+c.__callPageLifeTime__ @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+yr @ WASubContext.js:1
+(anonymous) @ WASubContext.js:1
+Jt.emit @ WAServiceMainContext.js:1
+emitInternal @ WAServiceMainContext.js:1
+rI @ WAServiceMainContext.js:1
+h3 @ WAServiceMainContext.js:1
+B @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+n @ WAServiceMainContext.js:1
+s @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+Jt.emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+_emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+subscribeHandler @ WAServiceMainContext.js:1
+ret.subscribeHandler
+Show 15 more frames
+VM75:361 error occurs:no such file or directory, access 'wxfile://usr/miniprogramLog/log2'
+p @ VM75:361
+(anonymous) @ VM75:361
+(anonymous) @ node:fs:181
+index.js:177 开始录音
+index.js:194 启动录音识别管理器
+index.js:98 录音识别开始 {msg: "Ok"}
+index.js:210 停止录音，当前状态: {isRecording: true}
+index.js:218 停止录音识别管理器
+index.js:227 切换录音状态，当前状态: {isRecording: true}
+index.js:230 当前正在录音，执行停止录音
+index.js:210 停止录音，当前状态: {isRecording: true}
+index.js:218 停止录音识别管理器
+index.js:107 录音识别结束 {tempFilePath: "wxfile://tmp_0f298492bdf3fe37f48158638cca447f6eda54251c58d022.mp3", result: "能听到吗？能听到吗？", duration: 2480, fileSize: 15552}
+index.js:243 开始处理录音: {tempFilePath: "wxfile://tmp_0f298492bdf3fe37f48158638cca447f6eda54251c58d022.mp3", result: "能听到吗？能听到吗？", duration: 2480, fileSize: 15552}
+index.js:264 保存录音记录: {transcription: "能听到吗？能听到吗？", recordTime: "22:48:16", recordDate: "2025-09-22"}
+index.js:277 处理录音失败: {success: false, message: "参数不完整"}
+(anonymous) @ index.js:277
+s @ appservice.app.js:21
+(anonymous) @ appservice.app.js:21
+(anonymous) @ appservice.app.js:21
+asyncGeneratorStep @ appservice.app.js:9
+i @ appservice.app.js:9
+Promise.then (async)
+asyncGeneratorStep @ appservice.app.js:9
+c @ appservice.app.js:9
+(anonymous) @ appservice.app.js:9
+(anonymous) @ appservice.app.js:9
+handleRecordComplete @ index.js:239
+recordRecognitionManager.onStop @ index.js:108
+_succ @ appservice.js:1083
+_checkQuerySuccess @ appservice.js:1083
+t.success @ appservice.js:1083
+onReceiveListener @ appservice.js:1083
+_validResponseProcess @ appservice.js:1083
+(anonymous) @ appservice.js:1083
+p @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+emit @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1
+(anonymous) @ WAServiceMainContext.js:1

@@ -48,8 +48,8 @@
     "cloudenvId": "cloud1-9g2e9koyf6e365db"
   },
   "compileType": "miniprogram",
-  "libVersion": "2.19.4",
-  "appid": "wx3daed20a514b32cb",
+  "libVersion": "3.10.0",
+  "appid": "wxb1e6b4063fbb487c",
   "projectname": "AI日报助手",
   "condition": {},
   "editorSetting": {

@@ -10,7 +10,7 @@ App({
         //   env 参数决定接下来小程序发起的云开发调用（wx.cloud.xxx）会默认请求到哪个云环境的资源
         //   此处请填入环境 ID, 环境 ID 可打开云控制台查看
         //   如不填则使用默认环境（第一个创建的环境）
-        env: 'cloud1-9g2e9koyf6e365db', // 请替换为您的云开发环境ID
+        env: 'cloudbase-8gk2qjlv0a197407', // 请替换为您的云开发环境ID
         traceUser: true,
       });
     }

@@ -9,10 +9,7 @@ Page({
     currentWeekday: '',
     todayRecords: [],
     isRecording: false,
-    recordDuration: 0,
-    recordingDuration: 0,
     recordingStatus: '点击开始录音',
-    realtimeText: '', // 实时识别文字
     currentTranscription: '',
     isGenerating: false,
     isLoading: false,
@@ -20,9 +17,6 @@ Page({
     showEditModal: false,
     editText: '',
     editRecordId: '',
-    recordStartTime: null,
-    recordTimer: null,
-    recorderManager: null,
     audioContext: null,
     currentPlayingId: null
   },
@@ -47,12 +41,9 @@ Page({
     console.log('页面清理开始');
     
     // 停止录音（如果正在录音）
-    if (this.data.isRecording && this.data.recorderManager) {
-      this.data.recorderManager.stop();
+    if (this.data.isRecording && this.recordRecognitionManager) {
+      this.recordRecognitionManager.stop();
     }
-    
-    // 清理录音管理器
-    this.cleanupRecorderManager();
     
     // 重置录音状态
     this.resetRecordingState();
@@ -98,286 +89,64 @@ Page({
 
   // 初始化录音管理器
   initRecorder() {
-    // 清理之前的录音管理器（如果存在）
-    this.cleanupRecorderManager();
-    
-    const recorderManager = wx.getRecorderManager();
-    
-    // 定义事件处理函数（避免重复绑定）
-    this.onRecorderStart = () => {
-      console.log('录音管理器事件：录音开始');
-      this.setData({
-        isRecording: true,
-        recordDuration: 0,
-        currentTranscription: '正在录音...',
-        recordingStatus: '录音中...'
-      });
+    try {
+      const plugin = requirePlugin('WechatSI');
+      this.recordRecognitionManager = plugin.getRecordRecognitionManager();
       
-      // 开始计时
-      this.startRecordTimer();
-      
-      console.log('录音状态已更新为：录音中');
-    };
-
-    this.onRecorderStop = (res) => {
-      console.log('录音管理器事件：录音结束', res);
-      console.log('录音结果检查 - 文件路径:', res.tempFilePath, '时长:', res.duration);
-      
-      // 立即重置录音状态
-      this.resetRecordingState();
-      
-      if (res.tempFilePath && res.duration > 1000) {
-        console.log('录音有效，开始处理录音完成流程');
-        this.handleRecordComplete(res);
-      } else {
-        console.warn('录音无效 - 时间太短或文件路径无效');
-        app.utils.showError('录音时间太短，请重新录制');
+      // 绑定事件监听器
+      this.recordRecognitionManager.onStart = (res) => {
+        console.log('录音识别开始', res);
         this.setData({
+          isRecording: true,
+          recordingStatus: '正在录音中...',
           currentTranscription: ''
         });
-      }
-    };
-
-    this.onRecorderError = (err) => {
-      console.error('录音管理器事件：录音错误', err);
+      };
       
-      // 重置录音状态
-      this.resetRecordingState();
+      this.recordRecognitionManager.onStop = (res) => {
+        console.log('录音识别结束', res);
+        this.handleRecordComplete(res);
+      };
       
-      app.utils.showError('录音失败，请重试');
+      this.recordRecognitionManager.onError = (res) => {
+        console.error('录音识别错误', res);
+        this.handleRecordError(res);
+      };
       
-      this.setData({
-        currentTranscription: ''
-      });
+      this.recordRecognitionManager.onRecognize = (res) => {
+        console.log('实时识别结果', res);
+        this.setData({
+          currentTranscription: res.result || ''
+        });
+      };
       
-      console.log('录音错误处理完成，状态已重置');
-    };
-    
-    // 绑定事件监听器
-    recorderManager.onStart(this.onRecorderStart);
-    recorderManager.onStop(this.onRecorderStop);
-    recorderManager.onError(this.onRecorderError);
-
-    this.setData({
-      recorderManager
-    });
-    
-    // 初始化实时录音识别管理器
-    this.initRealtimeRecognition();
+      console.log('录音识别管理器初始化成功');
+    } catch (error) {
+      console.error('初始化录音识别管理器失败', error);
+    }
   },
 
   // 清理录音管理器
-  cleanupRecorderManager() {
-    if (this.data.recorderManager) {
-      console.log('清理录音管理器事件监听器');
-      // 移除之前的事件监听器
-      if (this.onRecorderStart) {
-        this.data.recorderManager.offStart(this.onRecorderStart);
-      }
-      if (this.onRecorderStop) {
-        this.data.recorderManager.offStop(this.onRecorderStop);
-      }
-      if (this.onRecorderError) {
-        this.data.recorderManager.offError(this.onRecorderError);
-      }
-    }
-    
-    // 清理实时识别管理器
-    this.cleanupRealtimeRecognition();
-  },
-  
-  // 清理实时识别管理器
-  cleanupRealtimeRecognition() {
-    if (this.recognitionManager) {
-      console.log('清理实时识别管理器事件监听器');
-      // 移除之前的事件监听器
-      if (this.onRecognitionStart) {
-        this.recognitionManager.offStart(this.onRecognitionStart);
-      }
-      if (this.onRecognitionRecognize) {
-        this.recognitionManager.offRecognize(this.onRecognitionRecognize);
-      }
-      if (this.onRecognitionStop) {
-        this.recognitionManager.offStop(this.onRecognitionStop);
-      }
-      if (this.onRecognitionError) {
-        this.recognitionManager.offError(this.onRecognitionError);
-      }
-    }
-    
-    // 清除超时定时器
-    if (this.recognitionTimeout) {
-      clearTimeout(this.recognitionTimeout);
-      this.recognitionTimeout = null;
-    }
-  },
 
-  // 初始化实时录音识别管理器
-  initRealtimeRecognition() {
-    try {
-      const plugin = requirePlugin('WechatSI');
-      if (typeof plugin.getRecordRecognitionManager === 'function') {
-        // 清理之前的实时识别管理器
-        this.cleanupRealtimeRecognition();
-        
-        this.recognitionManager = plugin.getRecordRecognitionManager();
-        
-        // 定义事件处理函数（避免重复绑定）
-        this.onRecognitionError = (error) => {
-          console.error('实时识别管理器事件：识别错误', error);
-          this.setData({
-            recordingStatus: '识别失败，将保存录音文件',
-            realtimeText: ''
-          });
-          
-          // 记录错误但不中断录音流程
-          this.realtimeRecognitionFailed = true;
-          console.log('实时识别标记为失败，将使用离线识别');
-        };
-        
-        this.onRecognitionStart = () => {
-          console.log('实时识别管理器事件：识别开始');
-          this.realtimeRecognitionFailed = false;
-          this.setData({
-            realtimeText: '',
-            recordingStatus: '录音中，正在识别...'
-          });
-          
-          // 设置识别超时保护（30秒无结果则标记为失败）
-          this.recognitionTimeout = setTimeout(() => {
-            if (!this.data.realtimeText) {
-              console.warn('实时识别超时，切换到降级模式');
-              this.realtimeRecognitionFailed = true;
-              this.setData({
-                recordingStatus: '录音中，识别超时'
-              });
-            }
-          }, 30000);
-          
-          console.log('实时识别状态已更新，超时保护已设置');
-        };
-        
-        this.onRecognitionRecognize = (res) => {
-          console.log('实时识别管理器事件：识别结果', res);
-          if (res && res.result) {
-            // 清除超时定时器
-            if (this.recognitionTimeout) {
-              clearTimeout(this.recognitionTimeout);
-              this.recognitionTimeout = null;
-            }
-            
-            // 保存实时识别结果到全局变量
-            this.finalRealtimeResult = res.result;
-            console.log('实时识别结果已保存到finalRealtimeResult:', res.result);
-            
-            this.setData({
-              realtimeText: res.result,
-              recordingStatus: `录音中，识别到：${res.result.substring(0, 10)}...`
-            });
-          } else {
-            console.warn('实时识别结果无效:', res);
-          }
-        };
-        
-        this.onRecognitionStop = (res) => {
-          console.log('实时识别管理器事件：识别结束', res);
-          
-          // 清除超时定时器
-          if (this.recognitionTimeout) {
-            clearTimeout(this.recognitionTimeout);
-            this.recognitionTimeout = null;
-          }
-          
-          if (res && res.result && !this.realtimeRecognitionFailed) {
-            // 保存最终的实时识别结果
-            this.finalRealtimeResult = res.result;
-            console.log('最终实时识别结果已保存:', res.result);
-            this.setData({
-              realtimeText: res.result
-            });
-          } else {
-            console.log('实时识别结束，但无有效结果或已标记为失败');
-          }
-        };
-        
-        // 绑定事件监听器
-        this.recognitionManager.onError(this.onRecognitionError);
-        this.recognitionManager.onStart(this.onRecognitionStart);
-        this.recognitionManager.onRecognize(this.onRecognitionRecognize);
-        this.recognitionManager.onStop(this.onRecognitionStop);
-        
-        console.log('实时录音识别管理器初始化成功');
-      } else {
-        console.log('插件不支持实时录音识别');
-      }
-    } catch (error) {
-      console.error('初始化实时录音识别失败', error);
-    }
-  },
 
   // 重置录音状态
   resetRecordingState() {
-    console.log('重置录音状态开始');
+    console.log('重置录音状态');
     
     this.setData({
       isRecording: false,
-      recordDuration: 0,
-      recordingDuration: 0,
       recordingStatus: '点击开始录音',
-      realtimeText: '',
       currentTranscription: ''
     });
-    
-    // 清理实时识别相关状态
-    this.realtimeRecognitionEnabled = false;
-    this.realtimeRecognitionFailed = false;
-    this.finalRealtimeResult = null;
-    
-    // 清除识别超时定时器
-    if (this.recognitionTimeout) {
-      clearTimeout(this.recognitionTimeout);
-      this.recognitionTimeout = null;
-    }
-    
-    // 停止录音计时器
-    this.stopRecordTimer();
     
     // 停止当前播放的音频
     if (this.data.currentPlayingId) {
       this.stopPlayback();
     }
-    
-    console.log('重置录音状态完成');
   },
 
   // 开始录音计时
-  startRecordTimer() {
-    const startTime = Date.now();
-    this.setData({
-      recordStartTime: startTime
-    });
-    
-    const timer = setInterval(() => {
-      const duration = Math.floor((Date.now() - startTime) / 1000);
-      this.setData({
-        recordDuration: duration
-      });
-    }, 1000);
-    
-    this.setData({
-      recordTimer: timer
-    });
-  },
 
-  // 停止录音计时
-  stopRecordTimer() {
-    if (this.data.recordTimer) {
-      clearInterval(this.data.recordTimer);
-      this.setData({
-        recordTimer: null
-      });
-    }
-  },
 
   // 开始录音
   startRecord() {
@@ -405,84 +174,34 @@ Page({
 
   // 执行开始录音
   doStartRecord() {
-    const { recorderManager, isRecording } = this.data;
-    
-    console.log('开始录音，当前状态:', { isRecording });
+    console.log('开始录音');
     
     // 如果正在录音，先停止
-    if (isRecording) {
+    if (this.data.isRecording) {
       console.log('正在录音中，先停止当前录音');
-      recorderManager.stop();
+      this.recordRecognitionManager.stop();
       return;
     }
     
-    // 清理之前的状态
-    this.resetRecordingState();
+    // 重置状态
     this.setData({
-      recordingDuration: 0,
-      recordingStatus: '准备录音...',
-      realtimeText: ''
+      isRecording: true,
+      recordingStatus: '录音中...',
+      currentTranscription: ''
     });
     
-    // 添加准备录音超时保护，防止卡在准备状态
-    const prepareTimeout = setTimeout(() => {
-      if (!this.data.isRecording) {
-        console.warn('录音准备超时，强制重置状态');
-        this.resetRecordingState();
-        app.utils.showError('录音启动超时，请重试');
-      }
-    }, 3000); // 3秒超时，更快响应
-    
     try {
-      console.log('启动普通录音管理器');
-      // 先启动普通录音（确保基本功能）
-      recorderManager.start({
-        duration: 60000, // 最长60秒
-        sampleRate: 16000,
-        numberOfChannels: 1,
-        encodeBitRate: 96000,
-        format: 'mp3'
+      console.log('启动录音识别管理器');
+      this.recordRecognitionManager.start({
+        lang: 'zh_CN'
       });
-      
-      // 录音启动后再尝试启动实时识别（异步，不阻塞录音）
-      setTimeout(() => {
-        // 清除准备超时定时器
-        if (prepareTimeout) {
-          clearTimeout(prepareTimeout);
-        }
-        
-        if (this.data.isRecording && this.recognitionManager && !this.realtimeRecognitionFailed) {
-          try {
-            console.log('启动实时识别管理器');
-            this.recognitionManager.start({
-              lang: 'zh_CN'
-            });
-            console.log('实时识别已启动');
-            this.realtimeRecognitionEnabled = true;
-          } catch (recognitionError) {
-            console.warn('启动实时识别失败，继续使用普通录音', recognitionError);
-            this.realtimeRecognitionFailed = true;
-            this.realtimeRecognitionEnabled = false;
-          }
-        } else {
-          console.log('跳过实时识别启动，原因:', {
-            isRecording: this.data.isRecording,
-            hasRecognitionManager: !!this.recognitionManager,
-            recognitionFailed: this.realtimeRecognitionFailed
-          });
-        }
-      }, 100); // 延迟100ms启动实时识别
-      
     } catch (error) {
       console.error('启动录音失败:', error);
-      
-      // 清除准备超时定时器
-      if (prepareTimeout) {
-        clearTimeout(prepareTimeout);
-      }
-      
       app.utils.showError('启动录音失败，请重试');
-      this.resetRecordingState();
+      this.setData({
+        isRecording: false,
+        recordingStatus: '点击开始录音'
+      });
     }
   },
 
@@ -495,27 +214,12 @@ Page({
       return;
     }
     
-    // 停止实时识别（如果正在运行）
-    if (this.recognitionManager && this.realtimeRecognitionEnabled) {
-      try {
-        console.log('停止实时识别管理器');
-        this.recognitionManager.stop();
-        console.log('实时识别已停止');
-      } catch (error) {
-        console.warn('停止实时识别失败', error);
-      }
+    try {
+      console.log('停止录音识别管理器');
+      this.recordRecognitionManager.stop();
+    } catch (error) {
+      console.warn('停止录音失败', error);
     }
-    
-    // 清除识别超时定时器
-    if (this.recognitionTimeout) {
-      clearTimeout(this.recognitionTimeout);
-      this.recognitionTimeout = null;
-    }
-    
-    // 停止普通录音
-    const { recorderManager } = this.data;
-    console.log('停止普通录音管理器');
-    recorderManager.stop();
   },
 
   // 切换录音状态（点击录音）
@@ -540,101 +244,32 @@ Page({
       app.utils.showLoading('处理录音中...');
       
       // 重置录音状态
-      this.resetRecordingState();
+      this.setData({
+        isRecording: false,
+        recordingStatus: '点击开始录音'
+      });
       
       // 检查录音结果
-      if (!recordResult.tempFilePath) {
-        throw new Error('录音文件路径无效');
-      }
-      
-      console.log('开始上传音频文件...');
-      // 上传音频文件
-      const uploadResult = await api.uploadAudioFile(recordResult.tempFilePath);
-      console.log('音频文件上传成功:', uploadResult);
-      
-      let transcriptionResult;
-      
-      // 检查实时识别结果（优先使用finalRealtimeResult，其次使用realtimeText）
-      const realtimeResult = this.finalRealtimeResult || this.data.realtimeText;
-      
-      if (realtimeResult && realtimeResult.trim() && !this.realtimeRecognitionFailed) {
-        console.log('使用实时识别结果:', realtimeResult);
-        transcriptionResult = {
-          success: true,
-          result: realtimeResult.trim(),
-          source: 'realtime'
-        };
-      } else {
-        // 降级到离线识别（快速超时）
-        console.log('实时识别无结果或失败，尝试离线识别');
-        console.log('实时识别状态 - finalRealtimeResult:', this.finalRealtimeResult);
-        console.log('实时识别状态 - realtimeText:', this.data.realtimeText);
-        console.log('实时识别状态 - failed:', this.realtimeRecognitionFailed);
-        
-        try {
-          transcriptionResult = await Promise.race([
-            this.speechToText(recordResult.tempFilePath),
-            new Promise((resolve) => 
-              setTimeout(() => resolve({
-                success: false,
-                result: '[请手动编辑] 语音识别功能暂不可用，请在此处输入录音内容',
-                needManualEdit: true,
-                source: 'timeout'
-              }), 2000)
-            )
-          ]);
-          
-          // 标记为离线识别结果
-          if (transcriptionResult.success) {
-            transcriptionResult.source = 'offline';
-          }
-          
-          console.log('离线语音转文字完成:', transcriptionResult);
-        } catch (transcriptionError) {
-          console.warn('离线识别也失败，使用手动编辑模式:', transcriptionError);
-          transcriptionResult = {
-            success: false,
-            result: '[请手动编辑录音内容]',
-            needManualEdit: true,
-            source: 'manual'
-          };
-        }
+      if (!recordResult.result) {
+        throw new Error('录音识别结果无效');
       }
       
       // 保存记录
       const recordData = {
-        audioUrl: uploadResult.fileID,
-        transcription: transcriptionResult.result || '[转写失败，请手动编辑]',
-        duration: util.formatDuration(recordResult.duration / 1000),
+        audioUrl: recordResult.tempFilePath || '', // 音频文件路径
+        transcription: recordResult.result,
+        duration: recordResult.duration || 0, // 录音时长（毫秒）
         recordTime: util.formatDate(new Date(), 'HH:mm:ss'),
         recordDate: util.getTodayString()
       };
       
       console.log('保存录音记录:', recordData);
-      console.log('转写结果来源:', transcriptionResult.source);
       const saveResult = await api.saveVoiceRecord(recordData);
       
       if (saveResult.success) {
         app.utils.hideLoading();
         loadingHidden = true;
-        
-        // 根据转写结果来源显示不同的成功消息
-        if (transcriptionResult.success) {
-          let successMsg;
-          if (transcriptionResult.source === 'realtime') {
-            successMsg = '实时识别成功，录音已保存';
-          } else if (transcriptionResult.source === 'offline') {
-            successMsg = '离线识别成功，录音已保存';
-          } else {
-            successMsg = '录音保存成功';
-          }
-          app.utils.showSuccess(successMsg);
-        } else if (transcriptionResult.needManualEdit) {
-          app.utils.showSuccess('录音保存成功，请点击编辑按钮输入内容');
-        } else {
-          app.utils.showSuccess('录音保存成功，请手动编辑转写文字');
-        }
-        
+        app.utils.showSuccess('录音识别成功，已保存');
         this.loadTodayRecords();
       } else {
         throw new Error('保存录音失败');
@@ -648,17 +283,7 @@ Page({
         loadingHidden = true;
       }
       
-      // 提供更友好的错误提示
-      let errorMessage = '录音处理失败';
-      if (error.message.includes('上传')) {
-        errorMessage = '录音上传失败，请检查网络连接';
-      } else if (error.message.includes('保存')) {
-        errorMessage = '录音保存失败，请重试';
-      } else if (error.message.includes('文件')) {
-        errorMessage = '录音文件处理失败，请重新录制';
-      }
-      
-      app.utils.showError(errorMessage);
+      app.utils.showError('录音处理失败，请重试');
     } finally {
       // 确保loading被隐藏
       if (!loadingHidden) {
@@ -666,12 +291,10 @@ Page({
       }
       
       // 确保录音状态被重置
-      this.resetRecordingState();
-      
-      // 清理实时识别结果
-      this.finalRealtimeResult = null;
-      this.realtimeRecognitionFailed = false;
-      this.realtimeRecognitionEnabled = false;
+      this.setData({
+        isRecording: false,
+        recordingStatus: '点击开始录音'
+      });
     }
   },
 
@@ -691,29 +314,7 @@ Page({
   },
 
   // 重置录音状态
-  resetRecordingState() {
-    console.log('重置录音状态');
-    
-    this.setData({
-      isRecording: false,
-      recordDuration: 0,
-      currentTranscription: '',
-      recordStartTime: null
-    });
-    
-    // 清理计时器
-    if (this.data.recordTimer) {
-      clearInterval(this.data.recordTimer);
-      this.setData({
-        recordTimer: null
-      });
-    }
-    
-    // 停止当前播放的音频
-    if (this.data.currentPlayingId) {
-      this.stopPlayback();
-    }
-  },
+
 
   // 加载今日记录
   async loadTodayRecords() {
@@ -1015,7 +616,6 @@ Page({
 
   // 清理资源
   cleanup() {
-    this.stopRecordTimer();
     this.stopPlayback();
   }
 });
